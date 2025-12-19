@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOOGLE | Future Workspace</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.02);
+            --glass-heavy: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.08);
+            --apple-blue: #0071e3;
+            --apple-pink: #ff3b30;
+            --text-dim: rgba(255, 255, 255, 0.5);
+            --bg-dark: #000205;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
+        body { background: var(--bg-dark); color: white; display: flex; min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+        .bg-glow { position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 50%, #0d1117 0%, #000 100%); }
+        .circle { position: absolute; width: 60vw; height: 60vw; border-radius: 50%; filter: blur(120px); opacity: 0.12; animation: move 25s infinite alternate ease-in-out; }
+        .c1 { background: var(--apple-blue); top: -20%; left: -10%; }
+        .c2 { background: var(--apple-pink); bottom: -20%; right: -10%; animation-delay: -5s; }
+        @keyframes move { from { transform: translate(0,0) rotate(0deg); } to { transform: translate(10%, 15%) rotate(20deg); } }
+        .sidebar { width: 260px; background: rgba(20, 20, 20, 0.4); backdrop-filter: blur(50px) saturate(180%); border: 1px solid var(--border); margin: 20px; border-radius: 24px; display: flex; flex-direction: column; padding: 30px 15px; position: fixed; height: calc(100vh - 40px); z-index: 100; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+        .logo { font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 40px; letter-spacing: -1px; }
+        .side-menu { list-style: none; }
+        .nav-item { margin-bottom: 6px; }
+        .nav-item a { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: var(--text-dim); text-decoration: none; border-radius: 12px; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-weight: 500; font-size: 15px; }
+        .nav-item.active a { background: var(--apple-blue); color: white; box-shadow: 0 5px 15px rgba(0, 113, 227, 0.3); }
+        .nav-item a:hover:not(.active a) { background: var(--glass-heavy); color: white; }
+        .main-content { margin-left: 300px; padding: 60px 80px; width: 100%; max-width: 1400px; }
+        header { margin-bottom: 50px; }
+        header h1 { font-size: 48px; font-weight: 800; letter-spacing: -2px; }
+        header p { color: var(--text-dim); font-size: 18px; margin-top: 5px; }
+        .content-section { display: none; opacity: 0; transform: translateY(20px); transition: 0.5s ease; }
+        .content-section.active { display: block; opacity: 1; transform: translateY(0); }
+        .bento-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .bento-item { background: var(--glass); backdrop-filter: blur(30px); border: 1px solid var(--border); border-radius: 30px; padding: 30px; transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); position: relative; overflow: hidden; }
+        .bento-item:hover { background: rgba(255,255,255,0.05); transform: translateY(-8px); box-shadow: 0 30px 60px rgba(0,0,0,0.5); border-color: rgba(255,255,255,0.2); }
+        .span-2 { grid-column: span 2; }
+        .bento-item h3 { font-size: 13px; font-weight: 600; text-transform: uppercase; color: var(--text-dim); margin-bottom: 20px; letter-spacing: 1px; }
+        .stat-val { font-size: 42px; font-weight: 700; margin: 10px 0; }
+        .progress-track { width: 100%; height: 8px; background: rgba(255,255,255,0.05); border-radius: 10px; overflow: hidden; }
+        .progress-fill { width: 85%; height: 100%; background: var(--apple-blue); box-shadow: 0 0 15px var(--apple-blue); }
+        .cal-mini { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+        .day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: var(--glass-heavy); border-radius: 12px; font-size: 14px; border: 1px solid var(--border); }
+        .day.active { background: white; color: black; font-weight: 700; }
+        .btn-apple { background: white; color: black; border: none; padding: 14px 24px; border-radius: 14px; font-weight: 600; cursor: pointer; transition: 0.3s; width: 100%; font-size: 15px; }
+        .btn-apple:hover { transform: scale(0.97); opacity: 0.9; }
+        .assistant-btn { position: fixed; bottom: 40px; right: 40px; width: 64px; height: 64px; background: white; color: black; border-radius: 50%; display: flex; justify-content: center; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); cursor: pointer; z-index: 1000; transition: 0.3s; }
+        .assistant-btn:hover { transform: scale(1.1) rotate(10deg); }
+    </style>
+</head>
+<body>
+
+<div class="bg-glow">
+    <div class="circle c1"></div>
+    <div class="circle c2"></div>
+</div>
+
+<aside class="sidebar">
+    <div class="logo">BOOGLE<span style="color:var(--apple-pink)">.</span></div>
+    <ul class="side-menu">
+        <li class="nav-item active" data-target="home"><a><i class="fas fa-home"></i> Dashboard</a></li>
+        <li class="nav-item" data-target="schedule"><a><i class="fas fa-calendar"></i> Emploi</a></li>
+        <li class="nav-item" data-target="projects"><a><i class="fas fa-folder"></i> Projets</a></li>
+        <li class="nav-item" data-target="courses"><a><i class="fas fa-book"></i> Cours</a></li>
+        <li class="nav-item" style="margin-top: auto;"><a><i class="fas fa-sign-out-alt"></i> Quitter</a></li>
+    </ul>
+</aside>
+
+<main class="main-content">
+    <header>
+        <h1 id="page-greeting">Bonjour, Étudiant 👋</h1>
+        <p>Voici l'aperçu de votre écosystème.</p>
+    </header>
+
+    <!-- HOME -->
+    <section id="home" class="content-section active">
+        <div class="bento-grid">
+            <div class="bento-item span-2">
+                <h3>Focus Semaine</h3>
+                <div class="cal-mini" id="home-calendar">
+                    <!-- Calendar dynamique -->
+                </div>
+                <p style="margin-top: 25px; font-weight: 500;">Prochain cours: <span style="color:var(--apple-blue)" id="next-course">--</span></p>
+            </div>
+            <div class="bento-item">
+                <h3>Progression</h3>
+                <div class="stat-val" id="progress-val">--%</div>
+                <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+            </div>
+            <div class="bento-item">
+                <h3>Projets</h3>
+                <div class="stat-val" id="projects-count">--</div>
+                <p style="color:var(--text-dim)">Archives complètes</p>
+            </div>
+            <div class="bento-item span-2">
+                <h3>Actions Rapides</h3>
+                <div style="display: flex; gap: 15px; margin-top: 10px;">
+                    <button class="btn-apple" onclick="showPage('projects')">Déposer Projet</button>
+                    <button class="btn-apple" style="background:var(--glass-heavy); color:white; border:1px solid var(--border);">Paramètres</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCHEDULE -->
+    <section id="schedule" class="content-section">
+        <div class="bento-item">
+            <h3>Emploi du temps</h3>
+            <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 15px;" id="schedule-calendar"></div>
+        </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="content-section">
+        <div class="bento-grid" style="grid-template-columns: 1fr 1fr;" id="projects-grid">
+            <div class="bento-item">
+                <h3>Déposer Travail</h3>
+                <input type="text" id="project-name" placeholder="Nom du projet" style="width:100%; padding:15px; background:var(--glass-heavy); border:1px solid var(--border); border-radius:12px; color:white; margin-bottom:15px; outline:none;">
+                <button class="btn-apple" onclick="submitProject()">Envoyer à l'administration</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- COURSES -->
+   <!-- COURSES -->
+<section id="courses" class="content-section">
+    <div class="bento-grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 24px;">
+        <div class="bento-item">
+            <h3>Mes Cours</h3>
+            <div style="margin-top: 15px;">
+                <p>• UX Design Pro <span style="float:right; color:var(--apple-blue);">14:00</span></p>
+                <p>• Backend API <span style="float:right; color:var(--apple-pink);">16:00</span></p>
+                <p>• Front-End React <span style="float:right; color:#4cd964;">10:00</span></p>
+                <p>• Database MongoDB <span style="float:right; color:var(--apple-blue);">12:00</span></p>
+                <p>• JavaScript Avancé <span style="float:right; color:var(--apple-pink);">09:00</span></p>
+            </div>
+        </div>
+        <div class="bento-item">
+            <h3>Prochain Cours</h3>
+            <p style="margin-top:20px; font-weight:500;">Aujourd'hui: <span style="color:var(--apple-blue)">UX Design Pro</span></p>
+            <p style="margin-top:10px; font-weight:500;">Demain: <span style="color:var(--apple-pink)">Backend API</span></p>
+            <p style="margin-top:10px; font-weight:500;">Après-demain: <span style="color:#4cd964;">Front-End React</span></p>
+        </div>
+        <div class="bento-item">
+            <h3>Actions Rapides</h3>
+            <button class="btn-apple" style="margin-top:15px;">S'inscrire à un cours</button>
+            <button class="btn-apple" style="margin-top:10px; background:var(--glass-heavy); color:white; border:1px solid var(--border);">Voir détails</button>
+            <button class="btn-apple" style="margin-top:10px; background:var(--apple-blue); color:white;">Calendrier complet</button>
+        </div>
+    </div>
+
+    <div class="bento-grid" style="grid-template-columns: repeat(7, 1fr); gap:12px; margin-top:30px;">
+        <script>
+            for(let i=1; i<=31; i++){
+                document.write(`<div class="day${i===16?' active':''}">${i}</div>`);
+            }
+        </script>
+    </div>
+</section>
+
+
+</main>
+
+<div class="assistant-btn"><i class="fas fa-comment"></i></div>
+
+<script>
+    // Navigation
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', function() {
+            const target = this.getAttribute('data-target');
+            if(!target) return;
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+            setTimeout(() => { document.getElementById(target).classList.add('active'); }, 100);
+        });
+    });
+
+    // 3D Tilt
+    document.querySelectorAll('.bento-item').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            const { left, top, width, height } = card.getBoundingClientRect();
+            const x = (e.clientX - left) / width - 0.5;
+            const y = (e.clientY - top) / height - 0.5;
+            card.style.transform = `perspective(1000px) rotateY(${x*6}deg) rotateX(${-y*6}deg) translateY(-8px)`;
+        });
+        card.addEventListener('mouseleave', () => { card.style.transform = `perspective(1000px) rotateY(0deg) rotateX(0deg) translateY(0)`; });
+    });
+
+    // Backend API URL
+    const API_URL = 'https://boogle-backend-4.onrender.com';
+
+    // Load Home Data
+    async function loadHome() {
+        // Progress
+        const resProgress = await fetch(`${API_URL}/progress/1`);
+        const progress = await resProgress.json();
+        document.getElementById('progress-val').innerText = progress.value + '%';
+        document.getElementById('progress-fill').style.width = progress.value + '%';
+
+        // Projects
+        const resProj = await fetch(`${API_URL}/projects`);
+        const projects = await resProj.json();
+        document.getElementById('projects-count').innerText = projects.length;
+
+        // Next Course
+        const resCourses = await fetch(`${API_URL}/courses`);
+        const courses = await resCourses.json();
+        document.getElementById('next-course').innerText = courses[0].name + ' (' + courses[0].time + ')';
+
+        // Home Calendar
+        const calendar = document.getElementById('home-calendar');
+        calendar.innerHTML = '';
+        for(let i=1;i<=31;i++){
+            const day = document.createElement('div');
+            day.className = 'day'+(i===16?' active':'');
+            day.innerText = i;
+            calendar.appendChild(day);
+        }
+
+        // Schedule Calendar
+        const schedCal = document.getElementById('schedule-calendar');
+        schedCal.innerHTML='';
+        for(let i=1;i<=31;i++){
+            const day = document.createElement('div');
+            day.className='day';
+            day.innerText=i;
+            schedCal.appendChild(day);
+        }
+
+        // Courses Grid
+        const coursesGrid = document.getElementById('courses-grid');
+        coursesGrid.innerHTML='';
+        courses.forEach(course => {
+            const div = document.createElement('div');
+            div.className='bento-item';
+            div.innerHTML = `<h3>${course.name}</h3><p>${course.time}</p>`;
+            coursesGrid.appendChild(div);
+        });
+    }
+
+    loadHome();
+
+    // Submit Project
+    async function submitProject() {
+        const name = document.getElementById('project-name').value;
+        if(!name) return alert('Veuillez entrer le nom du projet');
+        await fetch(`${API_URL}/projects`, {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({name, status:'En cours'})
+        });
+        document.getElementById('project-name').value='';
+        loadHome();
+    }
+
+</script>
+
+</body>
+</html>
